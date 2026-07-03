@@ -1,20 +1,50 @@
 #' Builds network of co-publications by group (defined by data_groups, which can correspond to either people or labs)
-#' @param data_crossed data_crossed (by author or affiliation)
-#' @param data_groups data_authors
+#' @param custom_name name to give to the list of publications.
+#' @param data_dir path to data directory. Defaults to "inst/data_HALtere".
+#' @param type whether to group by "people" or "labs"
 #' @param number_of_nodes the number of nodes
+#' @param yearmin the minimum year to include
+#' @param yearmax the maximum year to include
+#' @param doctype whether to include only articles ("articles only") or all document types ("all"), the default.
 #' @return a graph
 #' @export
 #' @examples
-#' data_groups=readRDS("data_HALtere/Rencontres_R/data_people.RDS")
-#' data_crossed=readRDS("data_HALtere/Rencontres_R/crossed_people.RDS")
-#'
-#' graph=build_network(data_crossed,data_groups,number_of_nodes=200)
-#'
-#' plot_network(graph, colorvar="name")
-build_network=function(data_crossed,
-                       data_groups,
-                       number_of_nodes=60
+#' graph=build_network("Lise Vaudor", type="people",number_of_nodes=200)
+build_network=function(custom_name,
+                       data_dir="inst/data_HALtere",
+                       type="people",
+                       number_of_nodes=60,
+                       yearmin=-Inf,
+                       yearmax=+Inf,
+                       doctype="all"
                        ){
+  data_groups=readRDS(glue::glue("{data_dir}/{custom_name}/data_{type}.RDS")) %>%
+    dplyr::filter(producedDateY_i>=yearmin,
+                  producedDateY_i<=yearmax)
+  data_crossed=readRDS(glue::glue("{data_dir}/{custom_name}/crossed_{type}.RDS"))%>%
+    dplyr::filter(producedDateY_i>=yearmin,
+                  producedDateY_i<=yearmax)
+  # data_words=readRDS(glue::glue("{data_dir}/{custom_name}/data_words.RDS"))%>%
+  #   dplyr::filter(producedDateY_i>=yearmin,
+  #                 producedDateY_i<=yearmax)
+  # words=readRDS(glue::glue("{data_dir}/{custom_name}/data_ref_authors.RDS"))%>%
+  #   dplyr::filter(producedDateY_i>=yearmin,
+  #                 producedDateY_i<=yearmax) %>%
+  #   dplyr::select(halId_s,name,affiliation) %>%
+  #   dplyr::left_join(data_words)
+  # if(type=="labs"){words=words %>% dplyr::mutate(name=affiliation)}
+  # spec=HALtere::tidy_specificities(
+  #   words,
+  #   lemma_completed,
+  #   name,
+  #   top_spec = 1
+  # )
+  # data_groups=data_groups %>%
+  #   dplyr::left_join(spec,by=c("name"="name")) %>%
+  #   dplyr::mutate(lemma=lemma_completed)
+  if (doctype == "articles only") {
+    data_crossed <- data_crossed %>% dplyr::filter(docType_s == "ART")
+  }
   # Combien de refs au total (dependant de type de doc et année)
   data_summary=data_groups %>%
     dplyr::group_by(across(-c(docType_s,producedDateY_i,nrefs))) %>%
@@ -62,7 +92,9 @@ build_network=function(data_crossed,
     dplyr::mutate(betweenness=igraph::betweenness(g))
   nodes= nodes %>%
     dplyr::left_join(data_summary,
-                     by=c("name"))
+                     by=c("name")) %>%
+    dplyr::mutate(lemma=lemma_completed) %>%
+    dplyr::select(-lemma_completed)
   return(list(nodes=nodes,edges=edges))
 }
 
@@ -78,18 +110,8 @@ build_network=function(data_crossed,
 #' @return a tibble
 #' @export
 #' @examples
-#' dat=extract_publications("BIOEENVIS", nmax=200)
-#' data_ref_authors=tidy_ref_authors(dat)
-#'
-#' data_groups=tidy_groups(data_ref_authors,type="people")
-#' data_crossed=HALtere::cross(data_groups, data_ref_authors)
-#' graph=build_network(data_crossed,data_groups,number_of_nodes=200)
-#'
-#' data_groups=tidy_groups(data_ref_authors,type="labs")
-#' data_crossed=HALtere::cross(data_groups, data_ref_authors)
-#' graph=build_network(data_crossed,data_groups,number_of_nodes=200)
-#'
-#' plot_network(graph, colorvar="name")
+#' graph=build_network("Lise Vaudor", type="people",number_of_nodes=200)
+#' plot_network(graph)
 plot_network=function(graph,
                       number_of_names=30,
                       namevar="name",

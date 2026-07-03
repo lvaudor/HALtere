@@ -6,7 +6,7 @@
 \usage{
 tidy_groups(
   custom_name,
-  data_dir = "data",
+  data_dir = "inst/data_HALtere",
   method = "shortest",
   type = "people"
 )
@@ -27,5 +27,6 @@ a tibble
 Get groups stats from publications and groups-relative stats
 }
 \examples{
-data_labs=tidy_groups("BIOEENVIS",type="labs")
+data_labs=tidy_groups("Lise Vaudor",type="labs")
+data_people=tidy_groups("Lise Vaudor",type="people")
 }

@@ -4,14 +4,12 @@
 \alias{tidy_ref_authors}
 \title{Description}
 \usage{
-tidy_ref_authors(custom_name, data_dir = "data", method = "shortest")
+tidy_ref_authors(custom_name, data_dir = "inst/data_HALtere")
 }
 \arguments{
 \item{custom_name}{a publications list custom name}
 
 \item{data_dir}{the path to data directory}
-
-\item{method}{method to shorten names. Defaults to "shortest".}
 }
 \value{
 a tibble
@@ -20,6 +18,5 @@ a tibble
 Description
 }
 \examples{
-data=extract_publications("BIOEENVIS", nmax=200)
-data_ref_authors=tidy_ref_authors(data)
+data_ref_authors=tidy_ref_authors("Lise Vaudor")
 }

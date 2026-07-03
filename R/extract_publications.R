@@ -69,7 +69,7 @@ extract_ith_slice_of_publications <- function(
     dplyr::mutate(
       !!!setNames(rep(list(NA), length(missing_cols)), missing_cols)
     )
-  message(glue::glue("Extracted {start} to {start + nrows} ({query})"))
+  message(glue::glue("      Extracted {start} to {start + nrows} ({query})"))
   return(data_tmp)
 }
 
@@ -82,7 +82,6 @@ extract_ith_slice_of_publications <- function(
 #'  @export
 #'  @examples
 #'  test1=extract_publications(custom_name="test1",query= 'collCode_s:"EVS_UMR5600"',  nmax=30)
-#'  test2=extract_publications(custom_name="test2",query= 'collCode_s:"EVS_UMR5600"',  nmax=30)
 #'  publis=extract_publications(custom_name="Rencontres_R",
 #'                              query = 'title_autocomplete:"Rencontres R"',  nmax=+Inf)
 #'
@@ -164,29 +163,42 @@ extract_publications <- function(
   # Translation
   # -----------------------------------------------------------------------
 
-  message(glue::glue("Translating {sum(dat$translate_title_s)} titles"))
+  message(glue::glue("      Translating {sum(dat$translate_title_s)} titles"))
   dat=dat %>% dplyr::mutate(title_s=NA)
   for (i in 1:nrow(dat)){
+    if((i+1)/100==floor((i+1)/100)){
+      portion=round((i+1)/nrow(dat)*100)
+      message(glue::glue("         Translated about {portion}%"))
+    }
     dat$title_s[i]=complete_with_translated_texts(
       dat$en_title_s[i],
       dat$fr_title_s[i],
       dat$translate_title_s[i]
     )
   }
+  message(glue::glue("         Translated 100%"))
 
-  message(glue::glue("Translating {sum(dat$translate_keyword_s)} keywords"))
+  message(glue::glue("      Translating {sum(dat$translate_keyword_s)} keywords"))
   dat=dat %>% dplyr::mutate(keyword_s=NA)
   for (i in 1:nrow(dat)){
+    if((i+1)/100==floor((i+1)/100)){
+      portion=round((i+1)/nrow(dat)*100)
+      message(glue::glue("         Translated about {portion}%"))
+    }
     dat$keyword_s[i]=complete_with_translated_texts(
       dat$en_keyword_s[i],
       dat$fr_keyword_s[i],
       dat$translate_keyword_s[i]
     )
   }
-
-  message(glue::glue("Translating {sum(dat$translate_abstract_s)} abstracts"))
+  message(glue::glue("         Translated 100%"))
+  message(glue::glue("      Translating {sum(dat$translate_abstract_s)} abstracts"))
   dat=dat %>% dplyr::mutate(abstract_s=NA)
   for (i in 1:nrow(dat)){
+    if((i+1)/100==floor((i+1)/100)){
+      portion=round((i+1)/nrow(dat)*100)
+      message(glue::glue("         Translated about {portion}%"))
+    }
     dat$abstract_s[i]=complete_with_translated_texts(
       dat$en_abstract_s[i],
       dat$fr_abstract_s[i],
@@ -194,9 +206,10 @@ extract_publications <- function(
       long=TRUE
     )
   }
+  message(glue::glue("         Translated 100%"))
   # Remove translation flags and old columns, and create a "text" column that unites title, abstract and keywords (this will be useful for the next steps of the project)
   dat <- dat |>
-    tidyr::unite("text", keyword_s, abstract_s, title_s, remove = FALSE)
+    tidyr::unite("text", en_keyword_s, en_abstract_s, en_title_s, remove = FALSE, na.rm=T)
 
   # Merge safely with existing file
   if (file.exists(previous_file)) {

@@ -9,6 +9,10 @@ cat(
 
 HALtere_directories <- dplyr::bind_rows(
   prepare_HALtere_directory(
+    custom_name="INSEE",
+    query = 'collCode_s:"INSEE"'
+  ),
+  prepare_HALtere_directory(
     custom_name="BIOEENVIS",
     query = 'collCode_s:"BIOEENVIS"'
   ),
@@ -40,12 +44,19 @@ HALtere_directories <- dplyr::bind_rows(
   prepare_HALtere_directory(
     custom_name = "Lise Vaudor",
     query = 'authIdHal_s:"lise-vaudor"'
-  )
-  #
-  # prepare_HALtere_directory(
-  #   custom_name = "GloUrb",
-  #   query = 'anrProjectReference_s:"ANR-22-CE03-0005"'
-  # )
+  ),
+  prepare_HALtere_directory(
+    custom_name = "Riverly",
+    query = 'structId_i:(529395 OR 1002498)'
+  ),
+  prepare_HALtere_directory(
+    custom_name = "GloUrb",
+    query = 'anrProjectReference_s:"ANR-22-CE03-0005"'
+  ),
+  prepare_HALtere_directory(
+    custom_name = "Marylise Cottet",
+    query = 'authIdHal_s:"marylise-cottet"'
+  ),
 )
 
 for (i in seq_len(nrow(HALtere_directories))) {
@@ -54,5 +65,4 @@ for (i in seq_len(nrow(HALtere_directories))) {
     query = HALtere_directories$query[i],
     data_dir= HALtere_directories$data_dir[i]
   )
-
 }

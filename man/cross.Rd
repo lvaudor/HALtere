@@ -4,7 +4,7 @@
 \alias{cross}
 \title{Cross people or labs to quantify number of co-publications}
 \usage{
-cross(custom_name, data_dir, type = "people")
+cross(custom_name, data_dir = "inst/data_HALtere", type = "people")
 }
 \arguments{
 \item{custom_name}{a publications list custom name}
@@ -22,5 +22,5 @@ a tibble which crosses people or labs to tally number of collaborations
 Cross people or labs to quantify number of co-publications
 }
 \examples{
-HALtere::cross("BIOEENVIS","data_HALtere", type="people")
+HALtere::cross("Lise Vaudor", type="people")
 }

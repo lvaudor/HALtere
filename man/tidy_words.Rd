@@ -4,10 +4,12 @@
 \alias{tidy_words}
 \title{Description}
 \usage{
-tidy_words(custom_name, data_dir = "data")
+tidy_words(custom_name, data_dir = "inst/data_HALtere")
 }
 \arguments{
-\item{data_ref_authors}{a tibble produced with the tidy_ref_authors() function}
+\item{custom_name}{a publications list custom name}
+
+\item{data_dir}{the path to data directory. Defaults to inst/data_HALtere}
 }
 \value{
 a tibble with all title words
@@ -16,7 +18,5 @@ a tibble with all title words
 Description
 }
 \examples{
-data=extract_publications("EVS_UMR5600", nmax=50)
-data_ref_authors=tidy_ref_authors(data)
-data_words=tidy_words(data_)
+data_words=tidy_words("BIOEENVIS", data_dir="inst/data_HALtere")
 }

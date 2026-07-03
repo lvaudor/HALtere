@@ -4,14 +4,19 @@
 \alias{prepare_HALtere_directory}
 \title{Prepare line of HALtere directories-related data}
 \usage{
-prepare_HALtere_directory(identifier, hal_variable, custom_name = NA)
+prepare_HALtere_directory(
+  custom_name = NA,
+  query,
+  data_dir = "inst/data_HALtere"
+)
 }
 \arguments{
-\item{identifier}{the identifier (going with hal_variable) used to retrieve HAL items.}
+\item{custom_name}{name to give to the list of publications.}
 
-\item{hal_variable}{the HAL variable used to retrieve items. Can be collCode_s (for collections), authIdHal_s (for person)}
+\item{query}{HAL query used to retrieve publications}
 
-\item{custom_name}{name to give to the list of publications. If NA (default) the directory will be named after the used HAL identifier.}
+\item{data_dir}{path to data directory. Defaults to "inst/data_HALtere".
+If NA (default) the directory will be named after the query.}
 }
 \value{
 one line of dataset regarding a list of publications
@@ -20,7 +25,9 @@ one line of dataset regarding a list of publications
 Prepare line of HALtere directories-related data
 }
 \examples{
-prepare_HALtere_directory(custom_name="Lise Vaudor",
-                         identifier="lise-vaudor",
-                         hal_variable="authIdHal_s")
+prepare_HALtere_directory(
+  custom_name="Lise Vaudor"
+  query='authIdHal_s:"lise-vaudor"',
+  data_dir="inst/data_HALtere"
+)
 }

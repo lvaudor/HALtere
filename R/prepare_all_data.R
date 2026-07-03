@@ -50,18 +50,17 @@ prepare_HALtere_directory <- function(
 #'   custom_name = "Lise Vaudor",
 #'   query = 'authIdHal_s:"lise-vaudor"'
 #' )
-
 prepare_all_data <- function(
     custom_name,
     query,
     data_dir = "inst/data_HALtere"
 ) {
 
-  print(paste("PUBLICATIONS LIST:", custom_name))
+  message(paste("PUBLICATIONS LIST:", custom_name))
 
   ## ---- record_publications_in_data -----------------------------------------
 
-  print("EXTRACT PUBLICATIONS")
+  message("   EXTRACT PUBLICATIONS")
 
   publications <- extract_publications(
     custom_name = custom_name,
@@ -73,7 +72,7 @@ prepare_all_data <- function(
 
   ## ---- record_data_ref_authors_people_and_labs -----------------------------
 
-  print("DATA_REF_AUTHORS, DATA_PEOPLE, DATA_LABS")
+  message("   FORMAT DATA_REF_AUTHORS, DATA_PEOPLE, DATA_LABS")
   # 1) calculate data_ref_authors
   data_ref_authors <- tidy_ref_authors(
     custom_name,
@@ -88,8 +87,6 @@ prepare_all_data <- function(
     data_dir = data_dir
   )
 
-  n3 <- nrow(data_words)
-
   # 3) based on data_ref_authors, group by person
   data_people <- tidy_groups(
     custom_name,
@@ -97,7 +94,7 @@ prepare_all_data <- function(
     type = "people"
   )
 
-  n4 <- nrow(data_people)
+  n3 <- nrow(data_people)
 
   # 4) based on data_ref_authors, group by lab
   data_labs <- tidy_groups(
@@ -106,11 +103,11 @@ prepare_all_data <- function(
     type = "labs"
   )
 
-  n5 <- nrow(data_labs)
+  n4 <- nrow(data_labs)
 
   ## ---- crossed networks ---------------------------------------------------
 
-  print("CROSSED_PEOPLE,CROSSED_LABS")
+  message("   CALCULATE CROSSED_PEOPLE,CROSSED_LABS")
 
   crossed_people <- HALtere::cross(
     custom_name,
@@ -124,32 +121,22 @@ prepare_all_data <- function(
     type = "labs"
   )
 
-  n6 <- nrow(crossed_people)
-
-  n7 <- nrow(crossed_labs)
-
   ## ---- text ---------------------------------------------------------------
 
-  print("TEXT")
+  message("   FORMAT TEXT")
   text <- tidy_text(
     custom_name,
     data_dir = data_dir,
     column = "text"
   )
-
-  n8 <- nrow(text)
-
   result <- paste0(
-    "For publications ", custom_name, ", \n",
-    "Saved in directory: ", data_dir, "/", custom_name, "\n",
-    n1, " publications were collected, corresponding to:\n",
-    n2, " references*authors,\n",
-    n3, " words metadata,\n",
-    n4, " people,\n",
-    n5, " labs,\n",
-    n6, " links between people,\n",
-    n7, " links between labs,\n",
-    n8, " words in text."
+    "   COMPLETED!\n",
+    "   ", "For publications ", custom_name, ", \n",
+    "   ", "Saved in directory: ", data_dir, "/", custom_name, "\n",
+    "   ", n1, " publications were collected, corresponding to:\n",
+    "   ", n2, " references*authors,\n",
+    "   ", n3, " authors,\n",
+    "   ", n4, " labs,\n"
   )
 
   cat(

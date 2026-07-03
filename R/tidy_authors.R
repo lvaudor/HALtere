@@ -1,13 +1,11 @@
 #' Description
 #' @param custom_name a publications list custom name
 #' @param data_dir the path to data directory
-#' @param method method to shorten names. Defaults to "shortest".
 #' @return a tibble
 #' @export
 #' @examples
-#' data=extract_publications("BIOEENVIS", nmax=200)
-#' data_ref_authors=tidy_ref_authors(data)
-tidy_ref_authors=function(custom_name, data_dir="data", method="shortest"){
+#' data_ref_authors=tidy_ref_authors("Lise Vaudor")
+tidy_ref_authors=function(custom_name, data_dir="inst/data_HALtere"){
   datapath=glue::glue("{data_dir}/{custom_name}/publications.RDS")
   data=readRDS(datapath)
   # get the info about names, ids and affiliation of each author of each ref
@@ -15,45 +13,41 @@ tidy_ref_authors=function(custom_name, data_dir="data", method="shortest"){
     tidyr::unnest(cols=c("authIdHasPrimaryStructure_fs")) %>%
     dplyr::mutate(auth_and_aff=authIdHasPrimaryStructure_fs) %>%
     tidyr::separate(auth_and_aff,sep="_JoinSep_", into=c("auth","affiliation")) %>%
-    tidyr::separate(auth, sep="_FacetSep_",into=c("id_auth","auth")) %>%
-    tidyr::separate(id_auth, sep="-",into=c("id_HAL","id_internal")) %>%
-    tidyr::separate(affiliation,sep="_FacetSep_",into=c("id_affiliation","affiliation"))
-  if(method=="longest"){foptimum=max}
-  if(method=="shortest"){foptimum=min}
-
-  # Homogenize author names through time to get most used if possible
-  tib_authors_names=tibble::tibble(auth=data %>%
-                                     dplyr::pull(authIdFullName_fs) %>%
-                                     unique() %>%
-                                     unlist()) %>%
-    tidyr::separate(auth, sep="_FacetSep_",into=c("id_internal","name_var"))
-  tib_authors_names_with_internal_id=tib_authors_names %>%
-    dplyr::filter(id_internal!=0) %>%
-    dplyr::arrange(id_internal) %>%
+    tidyr::separate(auth, sep="_FacetSep_",into=c("id_auth","name")) %>%
+    tidyr::separate(id_auth, sep="-",into=c("id_internal","idHal_i")) %>%
+    tidyr::separate(affiliation,sep="_FacetSep_",into=c("id_affiliation","affiliation")) %>%
+    dplyr::mutate(get_pref_form=dplyr::case_when(idHal_i==0~FALSE,
+                                                           TRUE~TRUE)) %>%
+    dplyr::mutate(idHal_i=as.integer(idHal_i))
+  # If it is the first time the function is run on this custom_name, get all unknown preferred author forms from HAL and save them in data_ref_authors.RDS
+  # Get preferred author form based on id_HAL, if it exists (non-zero value)
+  dat_pref_form = dat %>%
+    dplyr::filter(get_pref_form) %>%
+    dplyr::select(idHal_i, get_pref_form) %>%
+    unique()
+  if(file.exists(glue::glue("{data_dir}/{custom_name}/data_ref_authors.RDS"))){
+    known_authors=readRDS(glue::glue("{data_dir}/{custom_name}/data_ref_authors.RDS")) %>%
+      dplyr::select(idHal_i, preferred_form=name) %>%
+      unique()
+    # Set get_pref_form to TRUE only if this idHal_i is not already in known_authors
+    dat_pref_form=dat_pref_form %>%
+      dplyr::mutate(get_pref_form=dplyr::case_when(!(idHal_i %in% known_authors$idHal_i)~TRUE,
+                                                   TRUE~FALSE))
+  }else{known_authors=tibble::tibble(idHal_i=NULL,preferred_form=NULL)}
+  idHal_to_find = dat_pref_form %>%
+    dplyr::filter(get_pref_form) %>%
     unique() %>%
-    dplyr::mutate(name_length=stringr::str_length(name_var)) %>%
-    dplyr::group_by(id_internal) %>%
-    dplyr::mutate(n=dplyr::n(),
-                  name_length_optimum=foptimum(name_length)) %>%
-    dplyr::mutate(name=name_var[name_length==name_length_optimum][1]) %>%
-    dplyr::mutate(name=dplyr::case_when(is.na(name)~name_var,
-                                        TRUE~name)) %>%
-    dplyr::ungroup() %>%
-    dplyr::select(id_internal,name,name_var) %>%
-    dplyr::group_by(id_internal) %>%
-    dplyr::top_n(n=1)
-
-  # Replace author names with homogenized author names in ref_authors
-  dat=dat %>%
-    dplyr::left_join(tib_authors_names_with_internal_id %>%
-                       dplyr::select(id_internal,name) %>%
-                       unique(),by=c("id_internal"),
-                     relationship = "many-to-many") %>%
-    dplyr::mutate(name=dplyr::case_when(is.na(name)~auth,
-                                        TRUE~name)) %>%
-    dplyr::select(-starts_with("auth"))
-
-  # For each year and name keep main affiliation
+    dplyr::pull(idHal_i)
+  if(length(idHal_to_find)>0){
+      known_authors_new= get_hal_author_preferred_form(idHal_to_find)
+      known_authors=known_authors %>%
+        dplyr::bind_rows(known_authors_new) %>%
+        unique()
+  }
+  dat = dat %>%
+    dplyr::left_join(known_authors %>% dplyr::filter(idHal_i!=0), by = "idHal_i") %>%
+    dplyr::mutate(name=dplyr::case_when(!is.na(preferred_form) ~ preferred_form,
+                                        TRUE ~ name))
   dat_aff=dat  %>%
     dplyr::select(producedDateY_i,affiliation,name) %>%
     unique() %>%
@@ -99,10 +93,10 @@ tidy_ref_authors=function(custom_name, data_dir="data", method="shortest"){
 #' @return a tibble with simplified ref_authors information
 #' @export
 #' @examples
-#' data=extract_publications("BIOEENVIS", nmax=200)
-#' data_ref_authors=tidy_ref_authors(data)
-#' show_ref_authors(publications=data, data_ref_authors=data_ref_authors)
-show_ref_authors=function(publications, data_ref_authors, yearmin, yearmax){
+#' show_ref_authors("BIOEENVIS", data_ref_authors=data_ref_authors)
+show_ref_authors=function(custom_name, data_dir="inst/data_HALtere", yearmin, yearmax){
+  data_ref_authors=readRDS(glue::glue("{data_dir}/{custom_name}/data_ref_authors.RDS"))
+  publications=readRDS(glue::glue("{data_dir}/{custom_name}/publications.RDS"))
   data_ref_authors= data_ref_authors %>%
     tidyr::unite("authors",all_of(c("name","affiliation")),sep=" (") %>%
     dplyr::mutate(authors=paste0(authors,")")) %>%
@@ -117,7 +111,9 @@ show_ref_authors=function(publications, data_ref_authors, yearmin, yearmax){
     dplyr::mutate(title=dplyr::case_when(translate_title_s==TRUE~paste0(title_s," (translated)"),TRUE~en_title_s),
                   keywords=dplyr::case_when(translate_keyword_s==TRUE~paste0(keyword_s," (translated)"),TRUE~en_keyword_s),
                   abstract=dplyr::case_when(translate_keyword_s==TRUE~paste0(abstract_s," (translated)"),TRUE~en_abstract_s)) %>%
-    dplyr::select(id_ref,
+    dplyr::mutate(link=glue::glue("<a href='https://hal.science/{halId_s}' target='_blank'>🔗</a>")) %>%
+    dplyr::select(link,
+                  id_ref,
                   title,
                   journal=journalTitle_s,
                   docType=docType_s,
@@ -150,6 +146,7 @@ tidy_words=function(custom_name, data_dir="inst/data_HALtere"){
     dplyr::filter(is.na(type)| type %in% c("adj","ver","nom")) %>%
     dplyr::mutate(lemma_completed=dplyr::case_when(is.na(lemma)~word,
                                                    TRUE~lemma)) %>%
+    dplyr::mutate(lemma_completed=stringr::str_replace_all(lemma_completed,"^[0-9]*$","")) %>%
     dplyr::select(halId_s,
                   producedDateY_i,
                   name,
@@ -172,8 +169,9 @@ tidy_words=function(custom_name, data_dir="inst/data_HALtere"){
 #' @return a tibble
 #' @export
 #' @examples
-#' data_labs=tidy_groups("BIOEENVIS",type="labs")
-tidy_groups=function(custom_name, data_dir="data",method="shortest", type="people"){
+#' data_labs=tidy_groups("Lise Vaudor",type="labs")
+#' data_people=tidy_groups("Lise Vaudor",type="people")
+tidy_groups=function(custom_name, data_dir="inst/data_HALtere",method="shortest", type="people"){
   datapath=glue::glue("{data_dir}/{custom_name}/data_ref_authors.RDS")
   data_ref_authors = readRDS(datapath)
   if(type=="labs"){
@@ -185,29 +183,21 @@ tidy_groups=function(custom_name, data_dir="data",method="shortest", type="peopl
     dplyr::group_by(name,name_simplified,affiliation, producedDateY_i, docType_s) %>%
     dplyr::summarise(nrefs=dplyr::n_distinct(id_ref),
                      .groups="drop")
+  data_words=readRDS(glue::glue("{data_dir}/{custom_name}/data_words.RDS")) %>%
+    dplyr::select(halId_s,lemma_completed)
 
-  #  res=data_ref_authors %>%
-  #   tidytext::unnest_tokens(output=word,input=title_s,token="words")%>%
-  #   dplyr::left_join(lexicon_en,by="word") %>%
-  #   dplyr::filter(is.na(type)| type %in% c("adj","ver","nom")) %>%
-  #   dplyr::mutate(lemma_completed=dplyr::case_when(is.na(lemma)~word,
-  #                                                  TRUE~lemma))
-  # spec_unique=tidy_specificities(res %>% dplyr::filter(!is.na(lemma)),
-  #                                cat1=name,
-  #                                cat2=lemma) %>%
-  #   dplyr::arrange(name,desc(spec)) %>%
-  #   dplyr::group_by(name) %>%
-  #   tidyr::nest() %>%
-  #   dplyr::mutate(data=purrr::map(data,~.x[1,])) %>%
-  #   tidyr::unnest(cols=c(data)) %>%
-  #   dplyr::ungroup()
-  # dat_groups=dat_groups %>%
-  #   dplyr::left_join(spec_unique %>%
-  #                      dplyr::select(name,lemma,spec),
-  #                    by="name") %>%
-  #   dplyr::mutate(lemma=dplyr::case_when(is.na(lemma)~name,
-  #                                        TRUE~lemma))
-
+  words=data_ref_authors %>%
+    dplyr::select(halId_s,name,affiliation) %>%
+    dplyr::left_join(data_words, by="halId_s") %>%
+    HALtere::tidy_specificities(
+      lemma_completed,
+      name,
+      top_spec = 1
+  )
+  dat_groups=dat_groups %>%
+    dplyr::left_join(words,by=c("name"="name")) %>%
+    dplyr::mutate(lemma_completed=dplyr::case_when(lemma_completed==0~"",
+                                                   TRUE~lemma_completed))
   saveRDS(dat_groups,glue::glue("{data_dir}/{custom_name}/data_{type}.RDS"))
   return(dat_groups)
 }

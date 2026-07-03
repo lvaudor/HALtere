@@ -4,12 +4,19 @@
 \alias{build_network}
 \title{Builds network of co-publications by group (defined by data_groups, which can correspond to either people or labs)}
 \usage{
-build_network(data_crossed, data_groups, number_of_nodes = 60)
+build_network(
+  custom_name,
+  data_dir = "inst/data_HALtere",
+  type = "people",
+  number_of_nodes = 60
+)
 }
 \arguments{
-\item{data_crossed}{data_crossed (by author or affiliation)}
+\item{custom_name}{name to give to the list of publications.}
 
-\item{data_groups}{data_authors}
+\item{data_dir}{path to data directory. Defaults to "inst/data_HALtere".}
+
+\item{type}{whether to group by "people" or "labs"}
 
 \item{number_of_nodes}{the number of nodes}
 }
@@ -20,16 +27,5 @@ a graph
 Builds network of co-publications by group (defined by data_groups, which can correspond to either people or labs)
 }
 \examples{
-data=extract_publications("BIOEENVIS", nmax=200)
-data_ref_authors=tidy_ref_authors(data)
-
-data_groups=tidy_groups(data_ref_authors,type="people")
-data_crossed=HALtere::cross(data_groups)
-graph=build_network(data_crossed,data_groups,number_of_nodes=200)
-
-data_groups=tidy_groups(data_ref_authors,type="labs")
-data_crossed=HALtere::cross(data_groups)
-graph=build_network(data_crossed,data_groups,number_of_nodes=200)
-
-plot_network(graph, colorvar="name")
+graph=build_network("Lise Vaudor", type="people",number_of_nodes=200)
 }

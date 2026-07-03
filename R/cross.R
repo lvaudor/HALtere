@@ -2,14 +2,13 @@
 #' @param data a tibble produced with the tidy_ref_authors() function and containing lines only for one reference
 #' @return a tibble
 #' @examples
-#' data=extract_publications("BIOEENVIS", nmax=+Inf)
-#' data_ref_authors=tidy_ref_authors(data)
+#' data_ref_authors=tidy_ref_authors("BIOEENVIS")
 #' data_groups=tidy_groups(data_ref_authors)
 #' cross_by_group(data_ref_authors %>% dplyr::filter(id_ref==1))
 cross_by_group=function(data_ref_authors_oneref, var_groups="name"){
   values=unique(data_ref_authors_oneref[[var_groups]])
   values_crossed=tidyr::expand_grid(values,values)  %>%
-    dplyr::mutate(val1=values...1,val2=values...2)
+    dplyr::mutate(val1=values...1, val2=values...2)
   return(values_crossed)
 }
 #' Cross people or labs to quantify number of co-publications
@@ -20,8 +19,8 @@ cross_by_group=function(data_ref_authors_oneref, var_groups="name"){
 #' @return a tibble which crosses people or labs to tally number of collaborations
 #' @export
 #' @examples
-#' HALtere::cross("BIOEENVIS","data_HALtere", type="people")
-cross=function(custom_name, data_dir, type="people"){
+#' HALtere::cross("Lise Vaudor", type="people")
+cross=function(custom_name, data_dir="inst/data_HALtere", type="people"){
   # Retrieve data_ref_authors
   data_ref_authors=readRDS(glue::glue("{data_dir}/{custom_name}/data_ref_authors.RDS"))
   # Retrieve data_groups
