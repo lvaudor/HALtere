@@ -4,21 +4,24 @@
 \alias{prepare_all_data}
 \title{Get all HALtere data}
 \usage{
-prepare_all_data(custom_name, hal_variable, identifier)
+prepare_all_data(custom_name, query, data_dir = "inst/data_HALtere")
 }
 \arguments{
-\item{custom_name}{name to give to the list of publications. If NA (default) the directory will be named after the used HAL identifier.}
+\item{custom_name}{name of the publication list}
 
-\item{hal_variable}{the HAL variable used to retrieve items. Can be collCode_s (for collections), authIdHal_s (for person)}
+\item{query}{HAL query used to retrieve publications}
 
-\item{identifier}{the identifier (going with hal_variable) used to retrieve HAL items.}
+\item{data_dir}{root directory where HALtere data sub-directories are kept. Defaults to "inst/data_HALtere"}
 }
 \value{
-the characteristics of datasets retrieved for this list of publications
+summary of retrieved datasets
 }
 \description{
 Get all HALtere data
 }
 \examples{
-prepare_all_data("lise-vaudor",hal_variable="person")
+prepare_all_data(
+  custom_name = "Lise Vaudor",
+  query = 'authIdHal_s:"lise-vaudor"'
+)
 }

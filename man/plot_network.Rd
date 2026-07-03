@@ -35,16 +35,6 @@ a tibble
 Plots network of co-publications by group (defined by data_groups, which can correspond to either people or labs
 }
 \examples{
-dat=extract_publications("BIOEENVIS", nmax=200)
-data_ref_authors=tidy_ref_authors(dat)
-
-data_groups=tidy_groups(data_ref_authors,type="people")
-data_crossed=HALtere::cross(data_groups, data_ref_authors)
-graph=build_network(data_crossed,data_groups,number_of_nodes=200)
-
-data_groups=tidy_groups(data_ref_authors,type="labs")
-data_crossed=HALtere::cross(data_groups, data_ref_authors)
-graph=build_network(data_crossed,data_groups,number_of_nodes=200)
-
-plot_network(graph, colorvar="name")
+graph=build_network("Lise Vaudor", type="people",number_of_nodes=200)
+plot_network(graph)
 }

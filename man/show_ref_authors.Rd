@@ -4,9 +4,13 @@
 \alias{show_ref_authors}
 \title{Produces a simplified table of ref_authors}
 \usage{
-show_ref_authors(publications, data_ref_authors)
+show_ref_authors(custom_name, data_dir = "inst/data_HALtere", yearmin, yearmax)
 }
 \arguments{
+\item{yearmin}{the minimum year to keep in the output table}
+
+\item{yearmax}{the maximum year to keep in the output table}
+
 \item{publications}{a tibble produced with the extract_publications() function}
 
 \item{data_ref_authors}{a tibble produced with the tidy_ref_authors() function}
@@ -18,7 +22,5 @@ a tibble with simplified ref_authors information
 Produces a simplified table of ref_authors
 }
 \examples{
-data=extract_publications("BIOEENVIS", nmax=200)
-data_ref_authors=tidy_ref_authors(data)
-show_ref_authors(publications=data, data_ref_authors=data_ref_authors)
+show_ref_authors("BIOEENVIS", data_ref_authors=data_ref_authors)
 }

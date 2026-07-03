@@ -2,33 +2,36 @@
 % Please edit documentation in R/extract_publications.R
 \name{extract_publications}
 \alias{extract_publications}
-\title{Creates file publications.RDS as direct export from HAL API in data_dir}
+\title{Creates file publications.RDS as direct export from HAL API in data_dir
+ @param custom_name name to give to the list of publications. If NA (default) the directory will be named after the used HAL identifier.
+ @param query the HAL query used to retrieve items. This query should be built using the HAL API syntax.
+ @param data_dir path to data directory. Defaults to "data_HALtere".
+ @param n_max the maximum number of items to retrieve (this argument is useful for testing purposes). Defaults to 200.
+ @return a tibble
+ @export
+ @examples
+ test1=extract_publications(custom_name="test1",query= 'collCode_s:"EVS_UMR5600"',  nmax=30)
+ publis=extract_publications(custom_name="Rencontres_R",
+                             query = 'title_autocomplete:"Rencontres R"',  nmax=+Inf)}
 \usage{
 extract_publications(
   custom_name,
-  hal_variable,
-  identifier,
+  query,
   data_dir = "data_HALtere",
-  nmax = +Inf
+  nmax = Inf,
+  previous_data_maxdate = NULL
 )
-}
-\arguments{
-\item{custom_name}{name to give to the list of publications. If NA (default) the directory will be named after the used HAL identifier.}
-
-\item{hal_variable}{the HAL variable used to retrieve items. Can be collCode_s (for collections), authIdHal_s (for person)}
-
-\item{identifier}{the identifier (going with hal_variable) used to retrieve HAL items.}
-
-\item{data_dir}{path to data directory. Defaults to "data_HALtere".}
-
-\item{n_max}{the maximum number of items to retrieve (this argument is useful for testing purposes). Defaults to 200.}
-}
-\value{
-a tibble
 }
 \description{
 Creates file publications.RDS as direct export from HAL API in data_dir
-}
-\examples{
-publis=extract_publications("EVS_UMR5600", nmax=30)
+ @param custom_name name to give to the list of publications. If NA (default) the directory will be named after the used HAL identifier.
+ @param query the HAL query used to retrieve items. This query should be built using the HAL API syntax.
+ @param data_dir path to data directory. Defaults to "data_HALtere".
+ @param n_max the maximum number of items to retrieve (this argument is useful for testing purposes). Defaults to 200.
+ @return a tibble
+ @export
+ @examples
+ test1=extract_publications(custom_name="test1",query= 'collCode_s:"EVS_UMR5600"',  nmax=30)
+ publis=extract_publications(custom_name="Rencontres_R",
+                             query = 'title_autocomplete:"Rencontres R"',  nmax=+Inf)
 }

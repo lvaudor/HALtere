@@ -74,17 +74,15 @@ function(input, output, session) {
   # ---------------------------------------------------------------------------
 
 
-  r_selected_dataset <- reactive({
+  r_custom_name <- reactive({
     req(rv$state == "ready")
     if(is.null(input$pub_list_name)){
-      pub_list_name="BIOEENVIS"
+      custom_name="BIOEENVIS"
     }else{
-      pub_list_name=input$pub_list_name
+      custom_name=input$pub_list_name
     }
-    selected_dataset <- file.path(r_root_dir(),pub_list_name)
-    print("in r_selected_dataset")
-    print(selected_dataset)
-    selected_dataset
+    print("in r_custom_name")
+    custom_name
   })
 
 
@@ -93,18 +91,8 @@ function(input, output, session) {
   # ---------------------------------------------------------------------------
 
   r_get_ref_authors <- reactive({
-
-    datadir <- r_selected_dataset()
-
-    data_ref_authors <- readRDS(
-      glue::glue("{datadir}/data_ref_authors.RDS")
-    )
-    publications <- readRDS(
-      glue::glue("{datadir}/publications.RDS")
-    )
-
-    result <- show_ref_authors(publications,
-                               data_ref_authors,
+    result <- show_ref_authors(custom_name=input$pub_list_name,
+                               data_dir=r_root_dir(),
                                yearmin=input$years[1],
                                yearmax=input$years[2])
 
@@ -129,12 +117,10 @@ function(input, output, session) {
   # ---------------------------------------------------------------------------
 
   r_get_data_groups <- reactive({
-
-    datadir <- r_selected_dataset()
+    custom_name <- r_custom_name()
     groups <- input$groups
-
     data_groups <- readRDS(
-      glue::glue("{datadir}/data_{groups}.RDS")
+      glue::glue("inst/data_HALtere/{custom_name}/data_{groups}.RDS")
     ) %>%
       dplyr::filter(
         producedDateY_i >= input$years[1] &
@@ -142,14 +128,14 @@ function(input, output, session) {
       )
 
     data_words <- readRDS(
-      glue::glue("{datadir}/data_words.RDS")
+      glue::glue("inst/data_HALtere/{custom_name}/data_words.RDS")
     )
 
     data_words <- data_words %>%
       dplyr::filter(!is.na(lemma_completed)) %>%
       dplyr::filter(
         producedDateY_i >= input$years[1] &
-          producedDateY_i <= input$years[2]
+        producedDateY_i <= input$years[2]
       )
 
     if (groups == "labs") {
@@ -201,16 +187,15 @@ function(input, output, session) {
 
   r_get_data_crossed <- reactive({
 
-    datadir <- r_selected_dataset()
-
+    custom_name <- r_custom_name()
     groups <- input$groups
 
     data_crossed <- readRDS(
-      glue::glue("{datadir}/crossed_{groups}.RDS")
+      glue::glue("inst/data_HALtere/{custom_name}/crossed_{groups}.RDS")
     ) %>%
       dplyr::filter(
         producedDateY_i >= input$years[1] &
-          producedDateY_i <= input$years[2]
+        producedDateY_i <= input$years[2]
       )
 
     if (input$choose_group) {
@@ -238,12 +223,15 @@ function(input, output, session) {
   # ---------------------------------------------------------------------------
 
   r_get_graph <- reactive({
-    data_crossed <- r_get_data_crossed()
-    data_groups <- r_get_data_groups()
+    req(input$pub_list_name)
     build_network(
-      data_crossed = data_crossed,
-      data_groups = data_groups,
-      number_of_nodes = input$number_of_nodes
+      custom_name=input$pub_list_name,
+      data_dir=r_root_dir(),
+      type=input$groups,
+      number_of_nodes = input$number_of_nodes,
+      yearmin=input$years[1],
+      yearmax=input$years[2],
+      doctype=input$doctype
     )
   })
 
@@ -277,8 +265,7 @@ function(input, output, session) {
     graph$edges %>%
       dplyr::select(
         namefrom, nameto,
-        nlinks, affiliation,
-        lemma, nrefs
+        nlinks
       )
   })
 
@@ -288,10 +275,10 @@ function(input, output, session) {
 
   r_get_text <- reactive({
 
-    datadir <- r_selected_dataset()
+    custom_name=r_custom_name()
 
     data <- readRDS(
-      glue::glue("{datadir}/text.RDS")
+      glue::glue("inst/data_HALtere/{custom_name}/text.RDS")
     ) %>%
       dplyr::filter(
         producedDateY_i >= input$years[1],
@@ -403,7 +390,7 @@ function(input, output, session) {
     result <- r_get_ref_authors() %>%
       dplyr::select(-text) %>%
       unique() %>%
-      dplyr::select(
+      dplyr::select(link,
         title, authors, journal,
         docType, year, keywords, abstract
       )
@@ -412,7 +399,8 @@ function(input, output, session) {
       result <- result %>% dplyr::select(-abstract)
     }
 
-    DT::datatable(result) %>%
+    DT::datatable(result, escape=FALSE) %>%
+      DT::formatStyle(columns = "link", width = "100px") %>%
       DT::formatStyle(columns = "title", width = "600px") %>%
       DT::formatStyle(columns = "authors", width = "600px") %>%
       DT::formatStyle(columns = "keywords", width = "600px") %>%
@@ -425,7 +413,7 @@ function(input, output, session) {
 
   output$plot_ref <- renderPlot({
 
-    r_selected_dataset()
+    r_custom_name()
 
     result <- r_get_ref_authors() %>%
       dplyr::group_by(year) %>%
@@ -449,8 +437,8 @@ function(input, output, session) {
                       selected=groups_names[1])
   })
   observe({
-    datadir <- r_selected_dataset()
-    publications <- readRDS(glue::glue("{datadir}/publications.RDS"))
+    custom_name <- r_custom_name()
+    publications <- readRDS(glue::glue("inst/data_HALtere/{custom_name}/publications.RDS"))
 
     range_years=range(publications$producedDateY_i)
     updateSliderInput(session,"years",

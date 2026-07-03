@@ -8,7 +8,8 @@ complete_with_translated_texts(
   text_to_complete,
   text_to_translate,
   whether_to_translate,
-  long = FALSE
+  long = FALSE,
+  delay = 0.1
 )
 }
 \arguments{
@@ -18,7 +19,9 @@ complete_with_translated_texts(
 
 \item{whether_to_translate}{whether or not to translate the text to English (can be FALSE if the text is already in English for instance).}
 
-\item{long}{whether the text is long (polyglotr's google_translate_long() function will be used if long is TRUE)}
+\item{long}{whether the text is long (polyglotr's google_translate_long_text() function will be used if long is TRUE)}
+
+\item{delay}{the delay in seconds between two calls to the translation function (to avoid hitting the API too much)}
 }
 \value{
 a tibble
