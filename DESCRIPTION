@@ -1,12 +1,13 @@
 Package: HALtere
 Type: Package
-Title: What the Package Does (Title Case)
+Title: Visualize networks of authors and textual contents of lists of publications retrieved through HAL.
 Version: 0.1.0
-Author: Who wrote it
-Maintainer: The package maintainer <yourself@somewhere.net>
-Description: More about what it does (maybe more than one line)
-    Use four spaces when indenting paragraphs within the Description.
-License: What license is it under?
+Author: Lise Vaudor
+Maintainer: Lise Vaudor <lise.vaudor@ens-lyon.fr>
+Description: This package provides a bibliometric data-visualization shiny app.
+        It uses HAL API queries to retrieve lists of publications (based on a HAL collection, author, keywords, etc.). 
+        It provides a shiny app that makes it simple to visualize co-authoring networks in a research collective and provides textual analysis methods to link people and time periods to significantly overrepresented words, hence highlighting the topics underlying scientific productions and collaborations.
+License: CC-BY
 Encoding: UTF-8
 LazyData: true
 RoxygenNote: 7.3.3
