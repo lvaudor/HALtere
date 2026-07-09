@@ -4,9 +4,9 @@ Title: Visualize networks of authors and textual contents of lists of publicatio
 Version: 0.1.0
 Author: Lise Vaudor
 Maintainer: Lise Vaudor <lise.vaudor@ens-lyon.fr>
-Description: This package provides a bibliometric data-visualization shiny app.
-        It uses HAL API queries to retrieve lists of publications (based on a HAL collection, author, keywords, etc.). 
-        It provides a shiny app that makes it simple to visualize co-authoring networks in a research collective and provides textual analysis methods to link people and time periods to significantly overrepresented words, hence highlighting the topics underlying scientific productions and collaborations.
+Description: This package provides a bibliometric data-visualization shiny application.
+        It uses the HAL API queries to retrieve lists of publications (based on a HAL collection, author, keywords, etc.). 
+        It makes it simpler to visualize co-authoring networks in a research collective and provides textual analysis methods to link people and time periods to significantly over-represented words, hence highlighting the topics underlying scientific productions and collaborations.
 License: CC-BY
 Encoding: UTF-8
 LazyData: true
